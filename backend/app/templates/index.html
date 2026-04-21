@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Website Audit Generator</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Agentic AI Website Audit Generator</h1>
+        <p class="muted">
+          Paste a website URL and generate a structured audit report (JSON + Markdown).
+        </p>
+      </header>
+
+      <section class="card">
+        <form method="post" action="/ui/generate">
+          <label class="label" for="url">Website URL</label>
+          <input class="input" id="url" name="url" placeholder="https://example.com" required />
+
+          <div class="row">
+            <div class="col">
+              <label class="label" for="depth">Depth (pages to sample)</label>
+              <input class="input" id="depth" name="depth" type="number" min="1" max="50" value="10" />
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="include_screenshots" value="true" />
+            <span>Include screenshots (desktop + mobile)</span>
+          </label>
+
+          <button class="button" type="submit">Generate Audit</button>
+        </form>
+      </section>
+
+      <footer class="footer muted">
+        <span>API docs: <a href="/docs">/docs</a></span>
+      </footer>
+    </main>
+  </body>
+</html>
+

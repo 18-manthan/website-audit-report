@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Generating…</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Generating audit…</h1>
+        <p class="muted">Job: <code id="job">{{ job_id }}</code></p>
+      </header>
+
+      <section class="card">
+        <div class="progress">
+          <div class="spinner" aria-hidden="true"></div>
+          <div>
+            <div id="status" class="status">Queued</div>
+            <div class="muted small" id="hint">This usually takes 10–60 seconds (without PageSpeed).</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="button secondary" id="jsonLink" href="#" style="display:none">View JSON</a>
+          <a class="button" id="mdLink" href="#" style="display:none">Download Markdown report</a>
+          <a class="button secondary" id="docLink" href="#" style="display:none">Download DOC</a>
+          <a class="button secondary" id="pdfLink" href="#" style="display:none">Download PDF</a>
+        </div>
+
+        <div id="gallery" class="gallery" style="display:none"></div>
+        <pre class="pre" id="preview" style="display:none"></pre>
+      </section>
+    </main>
+
+    <script>
+      const jobId = "{{ job_id }}";
+      const statusEl = document.getElementById("status");
+      const previewEl = document.getElementById("preview");
+      const galleryEl = document.getElementById("gallery");
+      const jsonLink = document.getElementById("jsonLink");
+      const mdLink = document.getElementById("mdLink");
+      const docLink = document.getElementById("docLink");
+      const pdfLink = document.getElementById("pdfLink");
+
+      async function poll() {
+        const r = await fetch(`/api/audits/${jobId}`);
+        const data = await r.json();
+        statusEl.textContent = data.status;
+
+        if (data.status === "finished") {
+          jsonLink.href = `/api/audits/${jobId}`;
+          mdLink.href = `/api/audits/${jobId}/report.md`;
+          docLink.href = `/api/audits/${jobId}/report.docx`;
+          pdfLink.href = `/api/audits/${jobId}/report.pdf`;
+          jsonLink.style.display = "";
+          mdLink.style.display = "";
+          docLink.style.display = "";
+          pdfLink.style.display = "";
+
+          const md = await fetch(`/api/audits/${jobId}/report.md`).then(x => x.text());
+          previewEl.textContent = md;
+          previewEl.style.display = "";
+
+          const shots = (data.result && data.result.screenshots) ? data.result.screenshots : [];
+          if (shots.length) {
+            galleryEl.innerHTML = shots.slice(0, 12).map(s => {
+              const cap = `${s.viewport || ""} — ${s.page_label || s.page_url || ""}`.trim();
+              return `
+                <div class="shot">
+                  <img src="${s.public_url}" alt="${cap}" loading="lazy" />
+                  <div class="cap">${cap}</div>
+                </div>
+              `;
+            }).join("");
+            galleryEl.style.display = "";
+          }
+          return;
+        }
+        if (data.status === "failed") {
+          previewEl.textContent = data.error || "Job failed";
+          previewEl.style.display = "";
+          return;
+        }
+        setTimeout(poll, 1200);
+      }
+
+      poll();
+    </script>
+  </body>
+</html>
+
